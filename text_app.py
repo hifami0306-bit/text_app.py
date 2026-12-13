@@ -95,9 +95,9 @@ with st.sidebar:
     
     # 1. ADMIN LOGIN SYSTEM
     st.subheader("🔐 Admin Login")
-    admin_password = st.text_input("Admin Password (Default: 1234)", type="password")
+    admin_password = st.text_input("Admin Password ", type="password")
     
-    # Yahan aap apna password set karein (jaise "1234")
+    # Yahan aap apna password set karein (jaise "11134")
     is_admin = (admin_password == "1234") 
 
     if is_admin:
