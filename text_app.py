@@ -10,6 +10,8 @@ import requests # type: ignore
 import io
 import time
 from PIL import Image
+import pytesseract
+pytesseract.pytesseract.tesseractcmd = r'c:\Program File\Tesseract-ORC\tesseract.exe'
 from langchain_google_genai import GoogleGenerativeAIEmbeddings # type: ignore
 from langchain_community.vectorstores import FAISS # type: ignore
 from langchain_text_splitters import RecursiveCharacterTextSplitter # type: ignore
@@ -97,8 +99,8 @@ with st.sidebar:
     st.subheader("🔐 Admin Login")
     admin_password = st.text_input("Admin Password ", type="password")
     
-    # Yahan aap apna password set karein (jaise "11134")
-    is_admin = (admin_password == "1234") 
+    # Yahan aap apna password set karein (jaise "1134")
+    is_admin = (admin_password == "11134") 
 
     if is_admin:
         st.success("Admin Mode ON 🟢")
