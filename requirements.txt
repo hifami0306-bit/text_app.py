@@ -9,5 +9,5 @@ faiss_cpu
 langchain_text_splitters
 requests
 pillow
-tesseract-ocr
-tesseract-ocr-urd
+pytesseract
+pdf2image
