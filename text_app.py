@@ -11,7 +11,10 @@ import io
 import time
 from PIL import Image
 import pytesseract
-pytesseract.pytesseract.tesseractcmd = r'c:\Program File\Tesseract-ORC\tesseract.exe'
+try:
+    pytesseract.pytesseract.tesseract_cmd = r'c:\Program Files\Tesseract_OCR\tesseract.exe'
+except:
+     pytesseract.pytesseract.tesseract_cmd ='/usr/bin/tesseract'
 from langchain_google_genai import GoogleGenerativeAIEmbeddings # type: ignore
 from langchain_community.vectorstores import FAISS # type: ignore
 from langchain_text_splitters import RecursiveCharacterTextSplitter # type: ignore
