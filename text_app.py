@@ -1,8 +1,8 @@
-import streamlit as st
+import streamlit as st # type: ignore
 from google import genai
-import speech_recognition as sr
+import speech_recognition as sr # type: ignore
 import sqlite3
-import pypdf
+import pypdf # type: ignore
 import os
 import uuid
 import urllib.parse
@@ -10,12 +10,12 @@ import requests
 import io
 import time
 import tempfile
-import fitz
+import fitz # type: ignore
 from PIL import Image
 from gtts import gTTS
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from langchain_community.vectorstores import FAISS
-from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_google_genai import GoogleGenerativeAIEmbeddings # type: ignore
+from langchain_community.vectorstores import FAISS # type: ignore
+from langchain_text_splitters import RecursiveCharacterTextSplitter # type: ignore
 import base64
 
 # ==========================================
@@ -23,10 +23,9 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
-    .stApp {
-        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-        color: #ffffff;
-    }
+    .stChatMessage p, .stChatMessage div, .stMarkdown p {
+    color: #ffffff !important;
+}
     .header-container {
         display: flex;
         align-items: center;
