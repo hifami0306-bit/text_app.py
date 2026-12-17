@@ -23,6 +23,10 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+    .stAPP, .main, ,block-container {
+    background-colour: #0e1117 !important;
+    colour: #ffffff !important;
+}
     .stChatMessage p, .stChatMessage div, .stMarkdown p {
     color: #ffffff !important;
 }
