@@ -23,6 +23,18 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Chat Input Text White */
+[data-testid="stChatInput"] textarea,
+[data-testid="stChatInput"] input,
+.stChatInput textarea {
+    color: #ffffff !important;
+    background-color: #1e1e2f !important;
+}
+/* Placeholder text light gray */
+[data-testid="stChatInput"] textarea::placeholder,
+.stChatInput textarea::placeholder {
+    color: #a0a0b0 !important;
+}
    /* FORCE DARK BACKGROUND + WHITE TEXT */
 .stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
     background-color: #0e1117 !important;
