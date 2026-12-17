@@ -23,6 +23,24 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+   /* FORCE DARK BACKGROUND + WHITE TEXT */
+.stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+    background-color: #0e1117 !important;
+    color: #ffffff !important;
+}
+p, span, div, h1, h2, h3, h4, h5, h6, label, .stMarkdown, .stChatMessage {
+    color: #ffffff !important;
+}
+/* Chat bubbles dark */
+.stChatMessage {
+    background-color: #1e1e2f !important;
+    border-radius: 12px !important;
+}
+/* Input box dark */
+.stChatInput textarea, .stTextInput input {
+    background-color: #1e1e2f !important;
+    color: #ffffff !important;
+}
     .stAPP, .main, ,block-container {
     background-colour: #0e1117 !important;
     colour: #ffffff !important;
