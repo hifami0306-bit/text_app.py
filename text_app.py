@@ -1,29 +1,28 @@
-import streamlit as st # type: ignore
+import streamlit as st
 from google import genai
-import speech_recognition as sr # type: ignore
+import speech_recognition as sr
 import sqlite3
-import pypdf # type: ignore
+import pypdf
 import os
 import uuid
 import urllib.parse
-import requests # type: ignore
+import requests
 import io
 import time
+import tempfile
+import numpy as np
+import fitz
 from PIL import Image
-import pytesseract
-try:
-    pytesseract.pytesseract.tesseract_cmd = r'c:\Program Files\Tesseract_OCR\tesseract.exe'
-except:
-     pytesseract.pytesseract.tesseract_cmd ='/usr/bin/tesseract'
-from langchain_google_genai import GoogleGenerativeAIEmbeddings # type: ignore
-from langchain_community.vectorstores import FAISS # type: ignore
-from langchain_text_splitters import RecursiveCharacterTextSplitter # type: ignore
-
-DB_NAME = 'chat_history_v5.db' # Naya database version
+from gtts import gTTS
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
+from langchain_community.vectorstores import FAISS
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 # ==========================================
-# 1. DATABASE SETUP
+# DATABASE SETUP
 # ==========================================
+DB_NAME = 'chat_history_v10.db'
+
 def init_db():
     conn = sqlite3.connect(DB_NAME)
     c = conn.cursor()
@@ -72,11 +71,18 @@ def load_messages(session_id):
     conn.close()
     return [{"role": r, "content": c} for r, c in rows]
 
+def clear_messages():
+    conn = sqlite3.connect(DB_NAME)
+    c = conn.cursor()
+    c.execute("DELETE FROM messages")
+    conn.commit()
+    conn.close()
+
 init_db()
 st.set_page_config(page_title="My AI Bot", layout="centered")
 
 # ==========================================
-# 2. SESSION STATE
+# SESSION STATE
 # ==========================================
 if "current_session" not in st.session_state:
     sessions = get_all_sessions()
@@ -86,10 +92,9 @@ if "current_session" not in st.session_state:
         st.session_state.current_session = sessions[0][0]
 
 # ==========================================
-# 3. SIDEBAR
+# SIDEBAR
 # ==========================================
 with st.sidebar:
-    # Aapki picture ka code (jo pehle se hai, woh waise hi rahega)
     if os.path.exists("talha.jpg.jpeg"):
         st.image("talha.jpg.jpeg", width=150)
     elif os.path.exists("talha.jpg"):
@@ -98,42 +103,40 @@ with st.sidebar:
     st.title("Muhammad Talha")
     st.write("---")
     
-    # 1. ADMIN LOGIN SYSTEM
     st.subheader("🔐 Admin Login")
     admin_password = st.text_input("Admin Password ", type="password")
+    is_admin = (admin_password == "1134")
     
-    # Yahan aap apna password set karein (jaise "1134")
-    is_admin = (admin_password == "11134") 
-
     if is_admin:
         st.success("Admin Mode ON 🟢")
-        st.subheader("📄 Bari PDF Upload Karein")
-        uploaded_file = st.file_uploader("PDF yahan dalein", type=["pdf"], key="pdf_uploader")
+        st.subheader("📄 PDF ya Photos (10-15) Upload Karein")
+        uploaded_files = st.file_uploader(
+            "PDF ya Photos yahan dalein", 
+            type=["pdf", "jpg", "jpeg", "png"], 
+            accept_multiple_files=True, 
+            key="pdf_uploader"
+        )
         
         if st.button("Clear Chat 🗑️", use_container_width=True):
             clear_messages()
             if "vectorstore" in st.session_state:
                 del st.session_state.vectorstore
-            st.rerun()                                                         
+            st.rerun()
     else:
-        # Agar admin login nahi hai, to customer ko PDF upload ka option nahi milega
-        uploaded_file = None
-        st.info("Customer Mode: PDF upload ke liye Admin Login karein.")
+        uploaded_files = None
+        st.info("Customer Mode: File upload ke liye Admin Login karein.")
 
     st.write("---")
     
-    # 2. IMAGE GENERATION MODE (Sabke liye)
     st.subheader("🎨 AI Mode")
     image_mode = st.toggle("Image Generation ON karein")
     
     if image_mode:
-        st.subheader("🖼️ Image Settings")
         st.selectbox("Aspect Ratio", ["1:1 (Square)", "16:9 (Landscape)", "9:16 (Portrait)"], key="aspect_ratio")
         st.selectbox("Style", ["Realistic", "Anime", "3D Render", "Cyberpunk", "Fantasy"], key="image_style")
     
     st.write("---")
     
-    # 3. NEW CHAT & HISTORY (Sabke liye)
     if st.button("➕ New Chat", use_container_width=True):
         st.session_state.current_session = create_new_session()
         if "vectorstore" in st.session_state:
@@ -151,46 +154,80 @@ with st.sidebar:
             st.rerun()
 
     st.write("---")
-    
-    # 4. VOICE INPUT (Sabke liye)
     st.subheader("🎤 Voice Input")
     audio_value = st.audio_input("Record karein", key="voice_recorder")
 
-# API Key
 API_KEY = st.secrets["API_KEY"]
 os.environ["GOOGLE_API_KEY"] = API_KEY
 
 # ==========================================
-# 4. MAIN SCREEN
+# MAIN SCREEN
 # ==========================================
-st.title("🤖 Mera Advanced AI Chatbot")
+st.title("🤖 MY Advanced AI Chatbot")
 
-# PDF Processing
-if uploaded_file is not None and not image_mode:
-    if "current_pdf_name" not in st.session_state or st.session_state.current_pdf_name != uploaded_file.name:
-        st.session_state.current_pdf_name = uploaded_file.name
+# ==========================================
+# FILE PROCESSING (Multiple PDF/Photo via Gemini Vision)
+# ==========================================
+if uploaded_files and not image_mode:
+    current_files_key = ",".join([f.name for f in uploaded_files])
+    if "current_files_key" not in st.session_state or st.session_state.current_files_key != current_files_key:
+        st.session_state.current_files_key = current_files_key
         if "vectorstore" in st.session_state:
             del st.session_state.vectorstore
-        with st.spinner("Nayi PDF process ho rahi hai..."):
+            
+        with st.spinner("Files process ho rahi hain..."):
             try:
-                pdf_reader = pypdf.PdfReader(uploaded_file)
                 text = ""
-                for page in pdf_reader.pages:
-                    extracted = page.extract_text()
-                    if extracted:
-                        text += extracted + "\n"
-                
+                client = genai.Client(api_key=API_KEY)
+                total_files = len(uploaded_files)
+                progress_bar = st.progress(0)
+
+                for idx, file in enumerate(uploaded_files):
+                    st.info(f"Processing: {file.name} ({idx+1}/{total_files})")
+                    
+                    # PDF
+                    if file.type == "application/pdf":
+                        with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_file:
+                            tmp_file.write(file.getvalue())
+                            tmp_file_path = tmp_file.name
+
+                        doc = fitz.open(tmp_file_path)
+                        for page_num in range(len(doc)):
+                            page = doc.load_page(page_num)
+                            page_text = page.get_text()
+                            if len(page_text.strip()) < 50:
+                                pix = page.get_pixmap(dpi=150)
+                                img = Image.open(io.BytesIO(pix.tobytes("png")))
+                                response = client.models.generate_content(
+                                    model="gemini-3.8-flash",
+                                    contents=["Is tasveer mein jo likha hai, usay text mein badal do.", img]
+                                )
+                                page_text = response.text
+                            text += page_text + "\n"
+                        doc.close()
+                    
+                    # Photo (JPG/PNG)
+                    else:
+                        img = Image.open(file)
+                        response = client.models.generate_content(
+                            model="gemini-3.8-flash",
+                            contents=["Is tasveer mein jo likha hai, usay text mein badal do.", img]
+                        )
+                        text += response.text + "\n"
+                    
+                    progress_bar.progress((idx + 1) / total_files)
+
                 if len(text.strip()) < 50:
-                     st.error("⚠️ Yeh PDF scanned image lag rahi hai. Text wali PDF upload karein.")
+                    st.error("⚠️ In files se koi text nahi mila.")
                 else:
                     text_splitter = RecursiveCharacterTextSplitter(chunk_size=10000, chunk_overlap=1000)
                     chunks = text_splitter.split_text(text)
                     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
                     vectorstore = FAISS.from_texts(chunks, embedding=embeddings)
                     st.session_state.vectorstore = vectorstore
-                    st.success("PDF tayyar hai! Ab sawal poochhein.")
+                    st.success(f"✅ {total_files} files tayyar hain! Ab sawal poochhein.")
             except Exception as e:
-                st.error(f"PDF process error: {e}")
+                st.error(f"Process error: {e}")
 
 # Chat Display
 messages = load_messages(st.session_state.current_session)
@@ -218,7 +255,7 @@ if text_prompt:
     prompt = text_prompt
 
 # ==========================================
-# 5. AI RESPONSE LOGIC (Smart Retry & Fallback)
+# AI RESPONSE LOGIC
 # ==========================================
 if prompt:
     with st.chat_message("user"):
@@ -231,7 +268,7 @@ if prompt:
 
     with st.chat_message("assistant"):
         try:
-            # ================= IMAGE GENERATION (With Fallback) =================
+            # ================= IMAGE GENERATION =================
             if image_mode:
                 with st.spinner("Tasveer ban rahi hai... (High Quality mode)"):
                     
@@ -252,42 +289,37 @@ if prompt:
                         
                     final_prompt = prompt + ", " + s_prompt
                     
-                    # Fallback Models for Image
                     models_to_try = ["flux", "turbo", "sana"]
                     image_loaded = False
                     
                     for model_name in models_to_try:
                         if image_loaded: break
-                        for attempt in range(2): # Har model ko 2 dafa try karega
-                            try:
-                                encoded_prompt = urllib.parse.quote(final_prompt)
-                                image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?model={model_name}&width={base_w}&height={base_h}&enhance=true&seed={int(time.time())}"
+                        try:
+                            encoded_prompt = urllib.parse.quote(final_prompt)
+                            image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?model={model_name}&width={base_w}&height={base_h}&enhance=true&seed={int(time.time())}"
+                            
+                            response = requests.get(image_url, timeout=40)
+                            if response.status_code == 200:
+                                img = Image.open(io.BytesIO(response.content))
                                 
-                                response = requests.get(image_url, timeout=40)
-                                if response.status_code == 200:
-                                    img = Image.open(io.BytesIO(response.content))
-                                    
-                                    # WATERMARK REMOVAL (Crop 45 pixels from bottom)
-                                    width, height = img.size
-                                    cropped_img = img.crop((0, 0, width, height - 45)) 
-                                    
-                                    st.image(cropped_img, caption=f"{prompt} (Style: {style})")
-                                    save_message(st.session_state.current_session, "assistant", f"🎨 Image generated: {prompt}")
-                                    image_loaded = True
-                                    break # Image mil gayi, loop se bahar
-                            except Exception:
-                                time.sleep(1) # Agar error aye to 1 sec wait karke dobara try karein
-                                continue 
+                                width, height = img.size
+                                cropped_img = img.crop((0, 0, width, height - 45)) 
                                 
+                                st.image(cropped_img, caption=f"{prompt} (Style: {style})")
+                                save_message(st.session_state.current_session, "assistant", f"🎨 Image generated: {prompt}")
+                                image_loaded = True
+                            
+                        except Exception:
+                            continue 
+                            
                     if not image_loaded:
-                        st.error("Tasveer abhi nahi ban saki (Server Busy). Thodi der baad dobara koshish karein.")
+                        st.error("Image service busy hai. Thodi der baad try karein.")
 
-            # ================= TEXT / PDF CHAT (Smart Retry) =================
+            # ================= TEXT / PDF / PHOTO CHAT =================
             else:
                 client = genai.Client(api_key=API_KEY)
                 
-                # Text Models Fallback
-                models_to_try = ["gemini-3.5-flash-lite","gemini-3.8-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+                models_to_try = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
                 response = None
                 last_error = None
 
@@ -300,22 +332,21 @@ if prompt:
                     history = load_messages(st.session_state.current_session)
                     contents = [{"role": "user" if m["role"]=="user" else "model", "parts": [{"text": m["content"]}]} for m in history]
 
-                # Smart Retry Logic for 503 Errors
                 for model_name in models_to_try:
                     if response: break
-                    for attempt in range(3): # Har model ko 3 dafa try karega
+                    for attempt in range(3):
                         try:
                             response = client.models.generate_content_stream(
                                 model=model_name, contents=contents
                             )
-                            break # Jawab mil gaya
+                            break 
                         except Exception as e:
                             last_error = e
                             if "503" in str(e) or "UNAVAILABLE" in str(e):
-                                time.sleep(2) # 503 error par 2 sec wait karein
-                                continue # Dobara try karein
+                                time.sleep(2)
+                                continue
                             else:
-                                break # Agar koi aur error hai to agla model try karein
+                                break
 
                 if response:
                     def generate_chunks():
@@ -325,6 +356,21 @@ if prompt:
                     
                     full_response = st.write_stream(generate_chunks())
                     save_message(st.session_state.current_session, "assistant", full_response)
+                    
+                    # ================= NAYA: VOICE OUTPUT (gTTS) =================
+                    try:
+                        # Check karein ke jawab Urdu mein hai ya English mein
+                        if any('\u0600' <= c <= '\u06FF' for c in full_response):
+                            tts = gTTS(text=full_response, lang='ur', slow=False)
+                        else:
+                            tts = gTTS(text=full_response, lang='en', slow=False)
+                        
+                        audio_bytes = io.BytesIO()
+                        tts.write_to_fp(audio_bytes)
+                        audio_bytes.seek(0)
+                        st.audio(audio_bytes, format='audio/mp3')
+                    except Exception as e:
+                        st.warning(f"Awaaz mein badalne mein masla: {e}")
                 else:
                     st.error(f"AI server abhi bohat busy hai. Thodi der baad try karein. (Error: {last_error})")
                     
