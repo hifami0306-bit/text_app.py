@@ -19,70 +19,75 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 import base64
 
 # ==========================================
-# PROFESSIONAL DARK THEME + CORNER ICON
+# PROFESSIONAL THEME + CHATGPT STYLE
 # ==========================================
 st.markdown("""
 <style>
-    /* Dark Theme */
     .stApp {
-        background-color: #0e1117;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
         color: #ffffff;
     }
-    /* Main Title */
+    .header-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 5px;
+    }
+    .header-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #8e44ad;
+    }
     .main-title {
-        text-align: center;
-        font-size: 42px;
+        font-size: 38px;
         font-weight: 800;
-        background: linear-gradient(90deg, #4b6cb7, #8e44ad);
+        background: linear-gradient(90deg, #8e44ad, #4b6cb7);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        margin-bottom: 5px;
+        margin: 0;
     }
     .sub-title {
         text-align: center;
-        color: #a0a0b0;
-        font-size: 16px;
+        color: #b0b0c0;
+        font-size: 15px;
         margin-bottom: 20px;
     }
-    /* Corner Icon */
-    .corner-icon {
-        position: fixed;
-        top: 15px;
-        right: 15px;
-        width: 55px;
-        height: 55px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #4b6cb7;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-        z-index: 9999;
+    /* Chat bar */
+    .stChatInput {
+        border-radius: 30px !important;
+        border: 1px solid #8e44ad !important;
+        background: #1e1e2f !important;
     }
-    /* Chat Bubbles */
-    .stChatMessage {
-        border-radius: 12px;
-        padding: 10px;
-        margin: 5px 0;
-    }
-    /* Buttons */
+    /* Plus button style */
     .stButton > button {
-        background: linear-gradient(90deg, #4b6cb7, #182848);
+        background: linear-gradient(90deg, #8e44ad, #4b6cb7);
         color: white;
-        border-radius: 8px;
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
         border: none;
-        padding: 8px 16px;
-        font-weight: 600;
+        padding: 0;
     }
     .stButton > button:hover {
-        background: linear-gradient(90deg, #182848, #4b6cb7);
-        color: white;
+        background: linear-gradient(90deg, #4b6cb7, #8e44ad);
     }
-    /* Admin Box */
+    /* Chat bubbles */
+    .stChatMessage {
+        border-radius: 12px;
+        background: rgba(255,255,255,0.05);
+        padding: 10px;
+    }
+    /* Admin box */
     .admin-box {
-        background: #1e1e2f;
-        border: 1px solid #4b6cb7;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid #8e44ad;
         border-radius: 10px;
-        padding: 15px;
-        margin: 10px 0;
+        padding: 12px;
+        margin: 5px 0;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -90,7 +95,7 @@ st.markdown("""
 # ==========================================
 # DATABASE SETUP
 # ==========================================
-DB_NAME = 'chat_history_v12.db'
+DB_NAME = 'chat_history_v13.db'
 
 def init_db():
     conn = sqlite3.connect(DB_NAME)
@@ -151,9 +156,7 @@ def delete_session(session_id):
 init_db()
 st.set_page_config(page_title="Talha AI", page_icon="🤖", layout="centered")
 
-# ==========================================
-# SESSION STATE
-# ==========================================
+# Session state
 if "current_session" not in st.session_state:
     sessions = get_all_sessions()
     if not sessions:
@@ -161,94 +164,94 @@ if "current_session" not in st.session_state:
     else:
         st.session_state.current_session = sessions[0][0]
 
-# ==========================================
-# CORNER ICON (Aapki Photo)
-# ==========================================
+# Header with image + title
+img_html = ""
 if os.path.exists("talha.jpg.jpeg"):
-    with open("talha.jpg.jpeg", "rb") as img_file:
-        b64 = base64.b64encode(img_file.read()).decode()
-        st.markdown(f'<img src="data:image/jpeg;base64,{b64}" class="corner-icon">', unsafe_allow_html=True)
+    with open("talha.jpg.jpeg", "rb") as f:
+        b64 = base64.b64encode(f.read()).decode()
+        img_html = f'<img src="data:image/jpeg;base64,{b64}" class="header-icon">'
 elif os.path.exists("talha.jpg"):
-    with open("talha.jpg", "rb") as img_file:
-        b64 = base64.b64encode(img_file.read()).decode()
-        st.markdown(f'<img src="data:image/jpeg;base64,{b64}" class="corner-icon">', unsafe_allow_html=True)
+    with open("talha.jpg", "rb") as f:
+        b64 = base64.b64encode(f.read()).decode()
+        img_html = f'<img src="data:image/jpeg;base64,{b64}" class="header-icon">'
+
+st.markdown(f'''
+<div class="header-container">
+    {img_html}
+    <h1 class="main-title">Talha AI</h1>
+</div>
+<p class="sub-title">Students aur Business dono ke liye AI-powered assistant</p>
+''', unsafe_allow_html=True)
 
 # ==========================================
-# MAIN SCREEN
+# PLUS (+) BUTTON FOR ALL FEATURES
 # ==========================================
-st.markdown('<h1 class="main-title">🤖 Talha AI</h1>', unsafe_allow_html=True)
-st.markdown('<p class="sub-title">Students aur Business dono ke liye AI-powered assistant</p>', unsafe_allow_html=True)
-
-# Admin Login (Front par)
-with st.container():
+with st.expander("➕ Options (Admin, Image, Voice, Chat History)", expanded=False):
+    # Admin Login
     st.markdown('<div class="admin-box">', unsafe_allow_html=True)
     st.subheader("🔐 Admin Login")
     admin_password = st.text_input("Admin Password (Default: 1234)", type="password")
     is_admin = (admin_password == "1234")
     st.markdown('</div>', unsafe_allow_html=True)
 
-if is_admin:
-    st.success("Admin Mode ON 🟢")
-    st.subheader("📄 PDF ya Photos (10-15) Upload Karein")
-    uploaded_files = st.file_uploader(
-        "PDF ya Photos yahan dalein",
-        type=["pdf", "jpg", "jpeg", "png"],
-        accept_multiple_files=True,
-        key="pdf_uploader"
-    )
-else:
-    uploaded_files = None
-    st.info("Customer Mode: File upload ke liye Admin Login karein.")
+    if is_admin:
+        st.success("Admin Mode ON 🟢")
+        uploaded_files = st.file_uploader(
+            "PDF ya Photos (10-15) Upload Karein",
+            type=["pdf", "jpg", "jpeg", "png"],
+            accept_multiple_files=True,
+            key="pdf_uploader"
+        )
+    else:
+        uploaded_files = None
+        st.info("Customer Mode: File upload ke liye Admin Login karein.")
 
-st.write("---")
+    st.write("---")
+    # Image Mode
+    image_mode = st.toggle("🎨 Image Generation ON karein")
+    if image_mode:
+        st.selectbox("Aspect Ratio", ["1:1 (Square)", "16:9 (Landscape)", "9:16 (Portrait)"], key="aspect_ratio")
+        st.selectbox("Style", ["Realistic", "Anime", "3D Render", "Cyberpunk", "Fantasy"], key="image_style")
 
-# AI Mode (Front par)
-image_mode = st.toggle("🎨 Image Generation ON karein")
-if image_mode:
-    st.selectbox("Aspect Ratio", ["1:1 (Square)", "16:9 (Landscape)", "9:16 (Portrait)"], key="aspect_ratio")
-    st.selectbox("Style", ["Realistic", "Anime", "3D Render", "Cyberpunk", "Fantasy"], key="image_style")
+    st.write("---")
+    # New Chat & History
+    if st.button("➕ New Chat", key="new_chat_btn"):
+        st.session_state.current_session = create_new_session()
+        if "vectorstore" in st.session_state:
+            del st.session_state.vectorstore
+        st.rerun()
 
-st.write("---")
+    st.subheader("🕰️ Chat History")
+    all_sessions = get_all_sessions()
+    for sess_id, title in all_sessions:
+        is_current = "🟢 " if sess_id == st.session_state.current_session else "💬 "
+        col1, col2 = st.columns([5, 1])
+        with col1:
+            if st.button(f"{is_current}{title}", key=f"open_{sess_id}", use_container_width=True):
+                st.session_state.current_session = sess_id
+                if "vectorstore" in st.session_state:
+                    del st.session_state.vectorstore
+                st.rerun()
+        with col2:
+            if st.button("🗑️", key=f"del_{sess_id}"):
+                delete_session(sess_id)
+                if st.session_state.current_session == sess_id:
+                    remaining = get_all_sessions()
+                    if remaining:
+                        st.session_state.current_session = remaining[0][0]
+                    else:
+                        st.session_state.current_session = create_new_session()
+                st.rerun()
 
-# New Chat & History (Front par, Delete Button ke sath)
-if st.button("➕ New Chat"):
-    st.session_state.current_session = create_new_session()
-    if "vectorstore" in st.session_state:
-        del st.session_state.vectorstore
-    st.rerun()
-
-st.subheader("🕰️ Chat History")
-all_sessions = get_all_sessions()
-for sess_id, title in all_sessions:
-    is_current = "🟢 " if sess_id == st.session_state.current_session else "💬 "
-    col1, col2 = st.columns([5, 1])
-    with col1:
-        if st.button(f"{is_current}{title}", key=f"open_{sess_id}", use_container_width=True):
-            st.session_state.current_session = sess_id
-            if "vectorstore" in st.session_state:
-                del st.session_state.vectorstore
-            st.rerun()
-    with col2:
-        if st.button("🗑️", key=f"del_{sess_id}"):
-            delete_session(sess_id)
-            if st.session_state.current_session == sess_id:
-                remaining = get_all_sessions()
-                if remaining:
-                    st.session_state.current_session = remaining[0][0]
-                else:
-                    st.session_state.current_session = create_new_session()
-            st.rerun()
-
-st.write("---")
-
-# Voice Input (Front par)
-audio_value = st.audio_input("🎤 Voice Input", key="voice_recorder")
+    st.write("---")
+    # Voice Input
+    audio_value = st.audio_input("🎤 Voice Input", key="voice_recorder")
 
 API_KEY = st.secrets["API_KEY"]
 os.environ["GOOGLE_API_KEY"] = API_KEY
 
 # ==========================================
-# FILE PROCESSING (PDF + Photo via Gemini Vision)
+# FILE PROCESSING (PDF + Photo)
 # ==========================================
 if uploaded_files and not image_mode:
     current_files_key = ",".join([f.name for f in uploaded_files])
@@ -326,7 +329,7 @@ if text_prompt:
     prompt = text_prompt
 
 # ==========================================
-# AI RESPONSE LOGIC
+# AI RESPONSE
 # ==========================================
 if prompt:
     with st.chat_message("user"):
@@ -337,7 +340,6 @@ if prompt:
 
     with st.chat_message("assistant"):
         try:
-            # ================= IMAGE GENERATION =================
             if image_mode:
                 with st.spinner("Tasveer ban rahi hai..."):
                     aspect = st.session_state.get("aspect_ratio", "1:1 (Square)")
@@ -372,11 +374,8 @@ if prompt:
                             continue
                     if not image_loaded:
                         st.error("Image service busy hai. Thodi der baad try karein.")
-
-            # ================= TEXT / PDF / PHOTO CHAT =================
             else:
                 client = genai.Client(api_key=API_KEY)
-                # FAST MODELS
                 models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.8-flash"]
                 response = None
                 last_error = None
@@ -409,7 +408,6 @@ if prompt:
                                 yield chunk.text
                     full_response = st.write_stream(generate_chunks())
                     save_message(st.session_state.current_session, "assistant", full_response)
-                    # Voice Output
                     try:
                         if any('\u0600' <= c <= '\u06FF' for c in full_response):
                             tts = gTTS(text=full_response, lang='ur', slow=False)
