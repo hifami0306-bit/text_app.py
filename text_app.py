@@ -223,8 +223,8 @@ with st.expander("➕ Options (Admin, Image, Voice, Chat History)", expanded=Fal
     # Admin Login
     st.markdown('<div class="admin-box">', unsafe_allow_html=True)
     st.subheader("🔐 Admin Login")
-    admin_password = st.text_input("Admin Password (Default: 1234)", type="password")
-    is_admin = (admin_password == "1234")
+    admin_password = st.text_input("Admin Password ", type="password")
+    is_admin = (admin_password == "1134")
     st.markdown('</div>', unsafe_allow_html=True)
 
     if is_admin:
