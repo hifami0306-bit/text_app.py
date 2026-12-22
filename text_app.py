@@ -25,6 +25,10 @@ from openai import OpenAI  # type: ignore # type: ignore
 # ==========================================
 st.markdown("""
 <style>
+.stApp, .main, .block-container {
+    background-color: #0e1117 !important;
+    color: #ffffff !important;
+}
 /* Chat Input Text White */
 [data-testid="stChatInput"] textarea,
 [data-testid="stChatInput"] input,
