@@ -24,6 +24,20 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Chat Input Box - dark background, white text */
+.stChatInput, .stChatInput > div, .stChatInput textarea, .stChatInput input {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border-color: #8e44ad !important;
+}
+.stChatInput textarea::placeholder {
+    color: #94a3b8 !important;
+}
+/* Chat input ke andar ka send button */
+.stChatInput button {
+    background-color: #8e44ad !important;
+    color: #ffffff !important;
+}
 /* Alert box ke andar dark text */
 [data-testid="stAlert"] {
     background-color: #e0f2fe !important; /* light blue background */
