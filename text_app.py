@@ -17,6 +17,8 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings # type: ignore
 from langchain_community.vectorstores import FAISS # type: ignore
 from langchain_text_splitters import RecursiveCharacterTextSplitter # type: ignore
 import base64
+import pandas as pd # type: ignore
+from openai import OpenAI  # type: ignore # type: ignore
 
 # ==========================================
 # PROFESSIONAL THEME + CHATGPT STYLE
@@ -35,7 +37,7 @@ st.markdown("""
 .stChatInput textarea::placeholder {
     color: #a0a0b0 !important;
 }
-   /* FORCE DARK BACKGROUND + WHITE TEXT */
+    /* FORCE DARK BACKGROUND + WHITE TEXT */
 .stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
     background-color: #0e1117 !important;
     color: #ffffff !important;
@@ -223,7 +225,7 @@ with st.expander("➕ Options (Admin, Image, Voice, Chat History)", expanded=Fal
     # Admin Login
     st.markdown('<div class="admin-box">', unsafe_allow_html=True)
     st.subheader("🔐 Admin Login")
-    admin_password = st.text_input("Admin Password ", type="password")
+    admin_password = st.text_input("Admin Password", type="password")
     is_admin = (admin_password == "1134")
     st.markdown('</div>', unsafe_allow_html=True)
 
@@ -248,6 +250,105 @@ with st.expander("➕ Options (Admin, Image, Voice, Chat History)", expanded=Fal
 
     st.write("---")
     # New Chat & History
+    st.write("---")
+    st.subheader("📊 DB TALK AI (Database Chat)")
+    
+    # Database file upload
+    db_file = st.file_uploader("SQLite Database (.db) upload karein", type=["db", "sqlite"], key="db_uploader")
+    
+    if db_file is not None:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as tmp_db:
+            tmp_db.write(db_file.getvalue())
+            db_path = tmp_db.name
+        
+        # Schema nikalein
+        try:
+            conn = sqlite3.connect(db_path)
+            c = conn.cursor()
+            c.execute("SELECT name FROM sqlite_master WHERE type='table';")
+            tables = c.fetchall()
+            schema_text = ""
+            for table in tables:
+                c.execute(f"PRAGMA table_info({table[0]});")
+                cols = c.fetchall()
+                schema_text += f"Table {table[0]}: {[col[1] for col in cols]}\n"
+            conn.close()
+            st.success("Database schema ready!")
+        except Exception as e:
+            st.error(f"Database error: {e}")
+            schema_text = ""
+        
+        # AI Model Dropdown
+        ai_provider = st.selectbox(
+            "AI Model Select Karein",
+            ["Gemini", "OpenAI", "DeepSeek", "Grok", "Anthropic"],
+            key="db_ai_provider"
+        )
+        
+        # User ka sawal
+        db_question = st.text_input("Database se sawal poochein (e.g., 'kitni sales hui?')", key="db_question")
+        
+        if st.button("Generate SQL & Answer", key="db_ask_btn") and db_question and schema_text:
+            with st.spinner("SQL Query ban rahi hai..."):
+                # AI ko SQL query banane ka instruction
+                sql_prompt = f"""You are a SQL expert. Database schema:
+{schema_text}
+
+Convert this question into a valid SQLite SQL query. Return ONLY the SQL query, nothing else.
+Question: {db_question}"""
+                
+                # Model ke hisaab se call karein
+                if ai_provider == "Gemini":
+                    client_db = genai.Client(api_key=API_KEY) # type: ignore
+                    resp = client_db.models.generate_content(model="gemini-3.5-flash-lite", contents=sql_prompt)
+                    sql_query = resp.text.strip()
+                else:
+                    # OpenAI-compatible providers
+                    base_urls = {
+                        "OpenAI": None,s
+                        "DeepSeek": "https://api.deepseek.com/v1",
+                        "Grok": "https://api.x.ai/v1",
+                        "Anthropic": None  # Anthropic alag SDK use karta hai
+                    }
+                    # Filhal sirf Gemini supported hai agar doosri keys nahi hain
+                    st.warning(f"{ai_provider} ke liye API key nahi hai. Gemini use kar rahe hain.")
+                    client_db = genai.Client(api_key=API_KEY) # type: ignore
+                    resp = client_db.models.generate_content(model="gemini-3.5-flash-lite", contents=sql_prompt)
+                    sql_query = resp.text.strip()
+                
+                # SQL query clean karein (extra text hata dein)
+                sql_query = sql_query.replace("```sql", "").replace("```", "").strip()
+                st.code(sql_query, language="sql")
+                
+                # Query run karein
+                try:
+                    conn = sqlite3.connect(db_path)
+                    df = pd.read_sql_query(sql_query, conn)
+                    conn.close()
+                    
+                    st.dataframe(df)
+                    
+                    # Graph banayein (agar numeric columns hain)
+                    if len(df.columns) >= 2:
+                        numeric_cols = df.select_dtypes(include=['number']).columns
+                        if len(numeric_cols) > 0:
+                            chart_type = st.selectbox("Chart Type", ["Bar Chart", "Line Chart", "Pie Chart"], key="chart_type")
+                            x_col = df.columns[0]
+                            y_col = numeric_cols[0]
+                            
+                            if chart_type == "Bar Chart":
+                                st.bar_chart(df.set_index(x_col)[y_col])
+                            elif chart_type == "Line Chart":
+                                st.line_chart(df.set_index(x_col)[y_col])
+                            elif chart_type == "Pie Chart":
+                                st.echarts_chart({
+                                    "series": [{
+                                        "type": "pie",
+                                        "data": [{"name": str(row[x_col]), "value": row[y_col]} for _, row in df.iterrows()]
+                                    }]
+                                })
+                except Exception as e:
+                    st.error(f"SQL Query error: {e}")
     if st.button("➕ New Chat", key="new_chat_btn"):
         st.session_state.current_session = create_new_session()
         if "vectorstore" in st.session_state:
