@@ -24,6 +24,32 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Dropdown menu - naye Streamlit ke liye */
+[data-baseweb="popover"] {
+    background-color: #1e293b !important;
+}
+[data-baseweb="popover"] div,
+[data-baseweb="popover"] span,
+[data-baseweb="popover"] li {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-baseweb="popover"] li:hover {
+    background-color: #334155 !important;
+}
+/* Selectbox */
+[data-baseweb="select"] div {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+/* Alert boxes (green/red) */
+[data-testid="stAlert"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stAlert"] * {
+    color: #ffffff !important;
+}
 /* Dropdown options dark + white text */
 div[data-baseweb="popover"] ul {
     background-color: #1e293b !important;
