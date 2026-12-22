@@ -24,6 +24,16 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Alert box ke andar dark text */
+[data-testid="stAlert"] {
+    background-color: #e0f2fe !important; /* light blue background */
+}
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] div,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] * {
+    color: #0f172a !important; /* dark text */
+}
 /* Alert box dark */
 [data-testid="stAlert"] {
     background-color: #1e293b !important;
