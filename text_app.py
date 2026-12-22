@@ -24,6 +24,28 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Dropdown options dark + white text */
+div[data-baseweb="popover"] ul {
+    background-color: #1e293b !important;
+}
+div[data-baseweb="popover"] ul li {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+div[data-baseweb="popover"] ul li:hover {
+    background-color: #334155 !important;
+    color: #ffffff !important;
+}
+/* Selectbox main box dark */
+div[data-baseweb="select"] > div {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+/* Admin success message dark */
+.stAlert {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
 /* FORCE DARK BACKGROUND */
 html, body, .stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stSidebar"] {
     background-color: #0f172a !important;
