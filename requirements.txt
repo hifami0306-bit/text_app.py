@@ -13,3 +13,4 @@ PyMuPDF
 gTTS
 openai
 pandas
+streamlit>=1.40.0
