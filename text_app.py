@@ -305,7 +305,7 @@ Question: {db_question}"""
                 else:
                     # OpenAI-compatible providers
                     base_urls = {
-                        "OpenAI": None,s
+                        "OpenAI": None,
                         "DeepSeek": "https://api.deepseek.com/v1",
                         "Grok": "https://api.x.ai/v1",
                         "Anthropic": None  # Anthropic alag SDK use karta hai
