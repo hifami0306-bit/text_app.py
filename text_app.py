@@ -20,82 +20,15 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 import base64
 
 # ==========================================
-# FINAL DARK THEME + WHITE TEXT
+# SIMPLE & RELIABLE DARK THEME
 # ==========================================
 st.markdown("""
 <style>
-/* Dropdown menu - naye Streamlit ke liye */
-[data-baseweb="popover"] {
-    background-color: #1e293b !important;
-}
-[data-baseweb="popover"] div,
-[data-baseweb="popover"] span,
-[data-baseweb="popover"] li {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-[data-baseweb="popover"] li:hover {
-    background-color: #334155 !important;
-}
-/* Selectbox */
-[data-baseweb="select"] div {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-/* Alert boxes (green/red) */
-[data-testid="stAlert"] {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-[data-testid="stAlert"] * {
-    color: #ffffff !important;
-}
-/* Dropdown options dark + white text */
-div[data-baseweb="popover"] ul {
-    background-color: #1e293b !important;
-}
-div[data-baseweb="popover"] ul li {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-div[data-baseweb="popover"] ul li:hover {
-    background-color: #334155 !important;
-    color: #ffffff !important;
-}
-/* Selectbox main box dark */
-div[data-baseweb="select"] > div {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-/* Admin success message dark */
-.stAlert {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-/* FORCE DARK BACKGROUND */
-html, body, .stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stSidebar"] {
-    background-color: #0f172a !important;
-    color: #ffffff !important;
-}
-/* FORCE WHITE TEXT IN DROPDOWNS */
-div[data-baseweb="select"] *, div[data-baseweb="popover"] *, ul[role="listbox"] li, .stSelectbox * {
-    color: #ffffff !important;
-    background-color: #1e293b !important;
-}
-/* TEXT INPUT */
-.stTextInput input, .stTextArea textarea {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-/* CHAT MESSAGES */
-.stChatMessage * {
-    color: #ffffff !important;
-}
-    .stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+    .stApp {
         background-color: #0f172a !important;
         color: #ffffff !important;
     }
-    p, span, div, h1, h2, h3, h4, h5, h6, label, .stMarkdown, .stChatMessage {
+    p, span, div, h1, h2, h3, h4, h5, h6, label {
         color: #ffffff !important;
     }
     .header-container {
@@ -126,33 +59,13 @@ div[data-baseweb="select"] *, div[data-baseweb="popover"] *, ul[role="listbox"] 
         font-size: 15px;
         margin-bottom: 20px;
     }
-    .stChatMessage {
-        background-color: #1e293b !important;
-        border-radius: 12px !important;
-        padding: 10px !important;
-    }
-    .stChatInput textarea, .stTextInput input {
-        background-color: #1e293b !important;
-        color: #ffffff !important;
-    }
-    .stChatInput textarea::placeholder {
-        color: #94a3b8 !important;
-    }
-    .stButton > button {
-        background: linear-gradient(90deg, #8e44ad, #4b6cb7);
-        color: white;
-        border-radius: 8px;
-        border: none;
-        padding: 8px 16px;
-        font-weight: 600;
-    }
 </style>
 """, unsafe_allow_html=True)
 
 # ==========================================
 # DATABASE SETUP (Chat History)
 # ==========================================
-DB_NAME = 'chat_history_v16.db'
+DB_NAME = 'chat_history_v17.db'
 
 def init_db():
     conn = sqlite3.connect(DB_NAME)
@@ -213,9 +126,7 @@ def delete_session(session_id):
 init_db()
 st.set_page_config(page_title="Talha AI", page_icon="🤖", layout="centered")
 
-# ==========================================
-# SESSION STATE
-# ==========================================
+# Session State
 if "current_session" not in st.session_state:
     sessions = get_all_sessions()
     if not sessions:
@@ -223,9 +134,7 @@ if "current_session" not in st.session_state:
     else:
         st.session_state.current_session = sessions[0][0]
 
-# ==========================================
-# HEADER
-# ==========================================
+# Header
 img_html = ""
 if os.path.exists("talha.jpg.jpeg"):
     with open("talha.jpg.jpeg", "rb") as f:
@@ -252,7 +161,6 @@ os.environ["GOOGLE_API_KEY"] = API_KEY
 # ==========================================
 with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", expanded=False):
     
-    # 1. ADMIN LOGIN
     st.subheader("🔐 Admin Login")
     admin_password = st.text_input("Admin Password (Default: 1234)", type="password", key="admin_pass")
     is_admin = (admin_password == "1234")
@@ -271,10 +179,8 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
 
     st.write("---")
 
-    # 2. BUSINESS DATA ASSISTANT (SQL)
     st.subheader("📊 Business Data Assistant")
     db_file = st.file_uploader("SQLite Database (.db) upload karein", type=["db", "sqlite"], key="db_uploader")
-    
     schema_text = ""
     db_path = None
     if db_file is not None:
@@ -294,19 +200,14 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
             st.success("Database schema ready!")
         except Exception as e:
             st.error(f"Database error: {e}")
-    
-    db_model = st.selectbox(
-        "AI Model Select Karein",
-        ["Gemini", "OpenAI", "DeepSeek", "Grok", "Anthropic"],
-        key="db_model"
-    )
+
+    db_model = st.selectbox("AI Model Select Karein", ["Gemini", "OpenAI", "DeepSeek", "Grok", "Anthropic"], key="db_model")
     db_chart = st.selectbox("Chart Type", ["Bar Chart", "Line Chart", "Pie Chart"], key="db_chart")
     db_question = st.text_input("Business data se sawal poochein...", key="db_question")
     db_ask_btn = st.button("🚀 Answer Generate Karein", key="db_ask_btn")
 
     st.write("---")
 
-    # 3. IMAGE GENERATION
     image_mode = st.toggle("🎨 Image Generation ON karein", key="img_mode")
     if image_mode:
         st.selectbox("Aspect Ratio", ["1:1 (Square)", "16:9 (Landscape)", "9:16 (Portrait)"], key="aspect_ratio")
@@ -314,7 +215,6 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
 
     st.write("---")
 
-    # 4. NEW CHAT & HISTORY
     if st.button("➕ New Chat", key="new_chat_btn"):
         st.session_state.current_session = create_new_session()
         if "vectorstore" in st.session_state:
@@ -341,8 +241,6 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
                 st.rerun()
 
     st.write("---")
-
-    # 5. VOICE INPUT
     audio_value = st.audio_input("🎤 Voice Input", key="voice_recorder")
 
 # ==========================================
@@ -426,9 +324,7 @@ if uploaded_files and not image_mode:
             except Exception as e:
                 st.error(f"Process error: {e}")
 
-# ==========================================
-# CHAT DISPLAY & AI RESPONSE
-# ==========================================
+# Chat Display
 messages = load_messages(st.session_state.current_session)
 for message in messages:
     with st.chat_message(message["role"]):
@@ -458,7 +354,7 @@ if prompt:
     with st.chat_message("assistant"):
         try:
             if image_mode:
-                # Image generation logic yahan aayega
+                # Image generation code (Pollinations) - yahan add karein
                 pass
             else:
                 client = genai.Client(api_key=API_KEY)
