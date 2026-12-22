@@ -24,6 +24,27 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Alert box (Admin Mode ON) dark */
+[data-testid="stAlert"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stAlert"] * {
+    color: #ffffff !important;
+}
+
+/* File uploader button dark */
+[data-testid="stFileUploader"] button {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border: 1px solid #8e44ad !important;
+}
+
+/* Chart type selectbox dark */
+div[data-baseweb="select"] > div {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
     .stApp {
         background-color: #0f172a !important;
         color: #ffffff !important;
