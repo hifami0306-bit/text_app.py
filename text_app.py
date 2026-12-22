@@ -201,7 +201,7 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
         except Exception as e:
             st.error(f"Database error: {e}")
 
-    db_model = st.selectbox("AI Model Select Karein", ["Gemini", "OpenAI", "DeepSeek", "Grok", "Anthropic"], key="db_model")
+    db_model = st.radio("AI Model Select Karein", ["Gemini", "OpenAI", "DeepSeek", "Grok", "Anthropic"], key="db_model", horizontal=True)
     db_chart = st.selectbox("Chart Type", ["Bar Chart", "Line Chart", "Pie Chart"], key="db_chart")
     db_question = st.text_input("Business data se sawal poochein...", key="db_question")
     db_ask_btn = st.button("🚀 Answer Generate Karein", key="db_ask_btn")
