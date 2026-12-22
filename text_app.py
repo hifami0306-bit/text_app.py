@@ -24,6 +24,34 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Alert box dark */
+[data-testid="stAlert"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stAlert"] * {
+    color: #ffffff !important;
+}
+
+/* Buttons dark + permanent white text */
+.stButton > button {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border: 1px solid #8e44ad !important;
+}
+.stButton > button:hover {
+    background-color: #8e44ad !important;
+    color: #ffffff !important;
+}
+
+/* File uploader */
+[data-testid="stFileUploader"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stFileUploader"] * {
+    color: #ffffff !important;
+}
 /* Alert box (Admin Mode ON) dark */
 [data-testid="stAlert"] {
     background-color: #1e293b !important;
