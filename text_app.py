@@ -24,6 +24,25 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* FORCE DARK BACKGROUND */
+html, body, .stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stSidebar"] {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+}
+/* FORCE WHITE TEXT IN DROPDOWNS */
+div[data-baseweb="select"] *, div[data-baseweb="popover"] *, ul[role="listbox"] li, .stSelectbox * {
+    color: #ffffff !important;
+    background-color: #1e293b !important;
+}
+/* TEXT INPUT */
+.stTextInput input, .stTextArea textarea {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+/* CHAT MESSAGES */
+.stChatMessage * {
+    color: #ffffff !important;
+}
     .stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
         background-color: #0f172a !important;
         color: #ffffff !important;
