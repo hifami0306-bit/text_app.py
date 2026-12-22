@@ -11,3 +11,5 @@ requests
 Pillow
 PyMuPDF
 gTTS
+openai
+pandas
