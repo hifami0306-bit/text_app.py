@@ -211,8 +211,8 @@ os.environ["GOOGLE_API_KEY"] = API_KEY
 with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", expanded=False):
     
     st.subheader("🔐 Admin Login")
-    admin_password = st.text_input("Admin Password (Default: 1234)", type="password", key="admin_pass")
-    is_admin = (admin_password == "1234")
+    admin_password = st.text_input("Admin Password ", type="password", key="admin_pass")
+    is_admin = (admin_password == "1134")
 
     uploaded_files = None
     if is_admin:
@@ -251,7 +251,7 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
             st.error(f"Database error: {e}")
 
     db_model = st.radio("AI Model Select Karein", ["Gemini", "OpenAI", "DeepSeek", "Grok", "Anthropic"], key="db_model", horizontal=True)
-    db_chart = st.selectbox("Chart Type", ["Bar Chart", "Line Chart", "Pie Chart"], key="db_chart")
+    db_chart = st.radio("Chart Type", ["Bar Chart", "Line Chart", "Pie Chart"], key="db_chart", horizontal=True)
     db_question = st.text_input("Business data se sawal poochein...", key="db_question")
     db_ask_btn = st.button("🚀 Answer Generate Karein", key="db_ask_btn")
 
