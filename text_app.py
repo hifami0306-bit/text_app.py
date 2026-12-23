@@ -582,7 +582,7 @@ if prompt:
             update_session_title(st.session_state.current_session, prompt)
         save_message(st.session_state.current_session, "user", prompt)
 
-                with st.chat_message("assistant"):
+        with st.chat_message("assistant"):
             try:
                 if image_mode:
                     pass
