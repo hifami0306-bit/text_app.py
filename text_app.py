@@ -582,57 +582,56 @@ if prompt:
             update_session_title(st.session_state.current_session, prompt)
         save_message(st.session_state.current_session, "user", prompt)
 
-        with st.chat_message("assistant"):
+                with st.chat_message("assistant"):
             try:
                 if image_mode:
                     pass
-                # ... (aapka baaki code)
-            else:
-                client = genai.Client(api_key=API_KEY)
-                models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.8-flash"]
-                response = None
-                last_error = None
-                if "vectorstore" in st.session_state:
-                    docs = st.session_state.vectorstore.similarity_search(prompt, k=3)
-                    context = "\n\n".join([doc.page_content for doc in docs])
-                    contents = f"Document Context:\n{context}\n\nUser Question: {prompt}"
                 else:
-                    history = load_messages(st.session_state.current_session)
-                    contents = [{"role": "user" if m["role"]=="user" else "model", "parts": [{"text": m["content"]}]} for m in history]
+                    client = genai.Client(api_key=API_KEY)
+                    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.8-flash"]
+                    response = None
+                    last_error = None
+                    if "vectorstore" in st.session_state:
+                        docs = st.session_state.vectorstore.similarity_search(prompt, k=3)
+                        context = "\n\n".join([doc.page_content for doc in docs])
+                        contents = f"Document Context:\n{context}\n\nUser Question: {prompt}"
+                    else:
+                        history = load_messages(st.session_state.current_session)
+                        contents = [{"role": "user" if m["role"]=="user" else "model", "parts": [{"text": m["content"]}]} for m in history]
 
-                for model_name in models_to_try:
-                    if response: break
-                    for attempt in range(3):
-                        try:
-                            response = client.models.generate_content_stream(model=model_name, contents=contents)
-                            break
-                        except Exception as e:
-                            last_error = e
-                            if "503" in str(e) or "UNAVAILABLE" in str(e):
-                                time.sleep(2)
-                                continue
-                            else:
+                    for model_name in models_to_try:
+                        if response: break
+                        for attempt in range(3):
+                            try:
+                                response = client.models.generate_content_stream(model=model_name, contents=contents)
                                 break
+                            except Exception as e:
+                                last_error = e
+                                if "503" in str(e) or "UNAVAILABLE" in str(e):
+                                    time.sleep(2)
+                                    continue
+                                else:
+                                    break
 
-                if response:
-                    def generate_chunks():
-                        for chunk in response:
-                            if chunk.text:
-                                yield chunk.text
-                    full_response = st.write_stream(generate_chunks())
-                    save_message(st.session_state.current_session, "assistant", full_response)
-                    try:
-                        if any('\u0600' <= c <= '\u06FF' for c in full_response):
-                            tts = gTTS(text=full_response, lang='ur', slow=False)
-                        else:
-                            tts = gTTS(text=full_response, lang='en', slow=False)
-                        audio_bytes = io.BytesIO()
-                        tts.write_to_fp(audio_bytes)
-                        audio_bytes.seek(0)
-                        st.audio(audio_bytes, format='audio/mp3')
-                    except Exception as e:
-                        st.warning(f"Voice error: {e}")
-                else:
-                    st.error(f"AI server busy hai. (Error: {last_error})")
-        except Exception as e:
-            st.error(f"Error aya: {e}")
+                    if response:
+                        def generate_chunks():
+                            for chunk in response:
+                                if chunk.text:
+                                    yield chunk.text
+                        full_response = st.write_stream(generate_chunks())
+                        save_message(st.session_state.current_session, "assistant", full_response)
+                        try:
+                            if any('\u0600' <= c <= '\u06FF' for c in full_response):
+                                tts = gTTS(text=full_response, lang='ur', slow=False)
+                            else:
+                                tts = gTTS(text=full_response, lang='en', slow=False)
+                            audio_bytes = io.BytesIO()
+                            tts.write_to_fp(audio_bytes)
+                            audio_bytes.seek(0)
+                            st.audio(audio_bytes, format='audio/mp3')
+                        except Exception as e:
+                            st.warning(f"Voice error: {e}")
+                    else:
+                        st.error(f"AI server busy hai. (Error: {last_error})")
+            except Exception as e:
+                st.error(f"Error aya: {e}")
