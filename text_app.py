@@ -324,8 +324,8 @@ os.environ["GOOGLE_API_KEY"] = API_KEY
 with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", expanded=False):
 
     st.subheader("🔐 Admin Login")
-    admin_password = st.text_input("Admin Password (Default: 1234)", type="password", key="admin_pass")
-    is_admin = (admin_password == "1234")
+    admin_password = st.text_input("Admin Password ", type="password", key="admin_pass")
+    is_admin = (admin_password == "1134")
 
     uploaded_files = None
     if is_admin:
@@ -337,8 +337,7 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
             key="pdf_uploader"
         )
     else:
-        st.info("Customer Mode: File upload ke liye Admin Login karein.")
-
+       st.markdown('<div style="background-color:#1e293b; padding:10px; border-radius:8px; border:1px solid #f59e0b; color:#ffffff;">ℹ️ Customer Mode: File upload ke liye Admin Login karein.</div>', unsafe_allow_html=True)
     st.write("---")
 
     # BUSINESS DATA ASSISTANT
