@@ -24,6 +24,20 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploader"] div,
+[data-testid="stFileUploader"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stFileUploader"] * {
+    color: #ffffff !important;
+}
+[data-testid="stFileUploader"] button {
+    background-color: #8e44ad !important;
+    color: #ffffff !important;
+    border: none !important;
+}
     .stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
         background-color: #0f172a !important;
         color: #ffffff !important;
