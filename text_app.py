@@ -24,6 +24,27 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Success/Info messages dark */
+[data-testid="stAlert"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border: 1px solid #8e44ad !important;
+}
+[data-testid="stAlert"] * {
+    color: #ffffff !important;
+}
+/* Text input (sawal poochne wala) dark */
+.stTextInput input {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+.stTextInput label {
+    color: #ffffff !important;
+}
+/* Radio buttons labels white */
+.stRadio label {
+    color: #ffffff !important;
+}
 /* Error/Traceback box dark */
 .stException, [data-testid="stException"], pre, code {
     background-color: #1e293b !important;
