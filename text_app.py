@@ -20,173 +20,15 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 import base64
 
 # ==========================================
-# SIMPLE & RELIABLE DARK THEME
+# FINAL DARK THEME + WHITE TEXT
 # ==========================================
 st.markdown("""
 <style>
-/* Success/Info messages dark */
-[data-testid="stAlert"] {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-    border: 1px solid #8e44ad !important;
-}
-[data-testid="stAlert"] * {
-    color: #ffffff !important;
-}
-/* Text input (sawal poochne wala) dark */
-.stTextInput input {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-.stTextInput label {
-    color: #ffffff !important;
-}
-/* Radio buttons labels white */
-.stRadio label {
-    color: #ffffff !important;
-}
-/* Error/Traceback box dark */
-.stException, [data-testid="stException"], pre, code {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-.stException *, pre *, code * {
-    color: #ffffff !important;
-}
-/* SQL Code block dark */
-.stCodeBlock, [data-testid="stCodeBlock"], pre, code {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-.stCodeBlock *, pre *, code * {
-    color: #ffffff !important;
-}
-/* Dataframe (table) dark */
-[data-testid="stDataFrame"] {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-/* Audio input box dark */
-[data-testid="stAudioInput"] {
-    background-color: #1e293b !important;
-}
-/* Expander (Options) header dark */
-[data-testid="stExpander"] summary,
-.streamlit-expanderHeader,
-details summary {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-    border: 1px solid #8e44ad !important;
-}
-[data-testid="stExpander"] summary *,
-.streamlit-expanderHeader *,
-details summary * {
-    color: #ffffff !important;
-}
-/* Expander ke andar ka content bhi dark */
-[data-testid="stExpander"] > div {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-/* Alert box (Admin Mode ON) dark background + white text */
-[data-testid="stAlert"] {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-[data-testid="stAlert"] * {
-    color: #ffffff !important;
-}
-/* Voice Input box dark */
-[data-testid="stAudioInput"] {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-[data-testid="stAudioInput"] * {
-    color: #ffffff !important;
-}
-/* Text Input (Admin Password) dark */
-.stTextInput input {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-/* Chat Input Box - dark background, white text */
-.stChatInput, .stChatInput > div, .stChatInput textarea, .stChatInput input {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-    border-color: #8e44ad !important;
-}
-.stChatInput textarea::placeholder {
-    color: #94a3b8 !important;
-}
-/* Chat input ke andar ka send button */
-.stChatInput button {
-    background-color: #8e44ad !important;
-    color: #ffffff !important;
-}
-/* Alert box ke andar dark text */
-[data-testid="stAlert"] {
-    background-color: #e0f2fe !important; /* light blue background */
-}
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] div,
-[data-testid="stAlert"] span,
-[data-testid="stAlert"] * {
-    color: #0f172a !important; /* dark text */
-}
-/* Alert box dark */
-[data-testid="stAlert"] {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-[data-testid="stAlert"] * {
-    color: #ffffff !important;
-}
-
-/* Buttons dark + permanent white text */
-.stButton > button {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-    border: 1px solid #8e44ad !important;
-}
-.stButton > button:hover {
-    background-color: #8e44ad !important;
-    color: #ffffff !important;
-}
-
-/* File uploader */
-[data-testid="stFileUploader"] {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-[data-testid="stFileUploader"] * {
-    color: #ffffff !important;
-}
-/* Alert box (Admin Mode ON) dark */
-[data-testid="stAlert"] {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-[data-testid="stAlert"] * {
-    color: #ffffff !important;
-}
-
-/* File uploader button dark */
-[data-testid="stFileUploader"] button {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-    border: 1px solid #8e44ad !important;
-}
-
-/* Chart type selectbox dark */
-div[data-baseweb="select"] > div {
-    background-color: #1e293b !important;
-    color: #ffffff !important;
-}
-    .stApp {
+    .stApp, .main, .block-container, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
         background-color: #0f172a !important;
         color: #ffffff !important;
     }
-    p, span, div, h1, h2, h3, h4, h5, h6, label {
+    p, span, div, h1, h2, h3, h4, h5, h6, label, .stMarkdown, .stChatMessage {
         color: #ffffff !important;
     }
     .header-container {
@@ -217,13 +59,62 @@ div[data-baseweb="select"] > div {
         font-size: 15px;
         margin-bottom: 20px;
     }
+    .stChatMessage {
+        background-color: #1e293b !important;
+        border-radius: 12px !important;
+        padding: 10px !important;
+    }
+    .stChatInput textarea, .stTextInput input {
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+    }
+    .stChatInput textarea::placeholder {
+        color: #94a3b8 !important;
+    }
+    .stButton > button {
+        background: linear-gradient(90deg, #8e44ad, #4b6cb7);
+        color: white;
+        border-radius: 8px;
+        border: none;
+        padding: 8px 16px;
+        font-weight: 600;
+    }
+    /* Error/Traceback box dark */
+    .stException, [data-testid="stException"], pre, code {
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+    }
+    .stException *, pre *, code * {
+        color: #ffffff !important;
+    }
+    /* Success/Info messages dark */
+    [data-testid="stAlert"] {
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+    }
+    [data-testid="stAlert"] * {
+        color: #ffffff !important;
+    }
+    /* Radio buttons labels white */
+    .stRadio label {
+        color: #ffffff !important;
+    }
+    /* Expander dark */
+    [data-testid="stExpander"] summary {
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+        border: 1px solid #8e44ad !important;
+    }
+    [data-testid="stExpander"] summary * {
+        color: #ffffff !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
 # ==========================================
 # DATABASE SETUP (Chat History)
 # ==========================================
-DB_NAME = 'chat_history_v17.db'
+DB_NAME = 'chat_history_v18.db'
 
 def init_db():
     conn = sqlite3.connect(DB_NAME)
@@ -318,10 +209,10 @@ os.environ["GOOGLE_API_KEY"] = API_KEY
 # OPTIONS EXPANDER
 # ==========================================
 with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", expanded=False):
-    
+
     st.subheader("🔐 Admin Login")
-    admin_password = st.text_input("Admin Password ", type="password", key="admin_pass")
-    is_admin = (admin_password == "1134")
+    admin_password = st.text_input("Admin Password (Default: 1234)", type="password", key="admin_pass")
+    is_admin = (admin_password == "1234")
 
     uploaded_files = None
     if is_admin:
@@ -337,26 +228,24 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
 
     st.write("---")
 
+    # BUSINESS DATA ASSISTANT
     st.subheader("📊 Business Data Assistant")
-    
-    # Excel, CSV, ya SQLite file upload
     uploaded_data_file = st.file_uploader(
         "Excel (.xlsx), CSV, ya SQLite (.db) file upload karein",
         type=["db", "sqlite", "csv", "xlsx"],
         key="data_uploader"
     )
-    
+
     schema_text = ""
     db_path = None
-    
+
     if uploaded_data_file is not None:
         file_ext = os.path.splitext(uploaded_data_file.name)[1].lower()
         with tempfile.NamedTemporaryFile(delete=False, suffix=file_ext) as tmp_data:
             tmp_data.write(uploaded_data_file.getvalue())
             tmp_data_path = tmp_data.name
-        
+
         try:
-            # Agar CSV ya Excel hai to SQLite mein badlein
             if file_ext in [".csv", ".xlsx"]:
                 db_path = tempfile.NamedTemporaryFile(delete=False, suffix=".db").name
                 conn = sqlite3.connect(db_path)
@@ -364,12 +253,13 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
                     df_uploaded = pd.read_csv(tmp_data_path)
                 else:
                     df_uploaded = pd.read_excel(tmp_data_path)
+                # Unnamed columns hata dein
+                df_uploaded = df_uploaded.loc[:, ~df_uploaded.columns.str.contains('^Unnamed')]
                 df_uploaded.to_sql("business_data", conn, if_exists="replace", index=False)
                 conn.close()
             else:
                 db_path = tmp_data_path
-            
-            # Schema nikalein
+
             conn = sqlite3.connect(db_path)
             c = conn.cursor()
             c.execute("SELECT name FROM sqlite_master WHERE type='table';")
@@ -435,9 +325,9 @@ if db_ask_btn and db_question and schema_text and db_path:
 Convert this question into a valid SQLite SQL query. Return ONLY the SQL query, nothing else.
 Question: {db_question}"""
         client_db = genai.Client(api_key=API_KEY)
-        resp = client_db.models.generate_content(model="gemini-3.5-flash-lite", contents=sql_prompt)
+        resp = client_db.models.generate_content(model="gemini-3.8-flash", contents=sql_prompt)
         sql_query = resp.text.strip().replace("```sql", "").replace("```", "").strip()
-        st.code(sql_query, language="sql")
+        st.code(sql_query, language="sql", line_numbers=False, wrap_lines=True)
         try:
             conn = sqlite3.connect(db_path)
             df = pd.read_sql_query(sql_query, conn)
@@ -536,7 +426,7 @@ if prompt:
     with st.chat_message("assistant"):
         try:
             if image_mode:
-                # Image generation code (Pollinations) - yahan add karein
+                # Image generation logic yahan aayega (Pollinations)
                 pass
             else:
                 client = genai.Client(api_key=API_KEY)
