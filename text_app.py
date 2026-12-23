@@ -576,18 +576,17 @@ if prompt:
             st.markdown(result)
     else:
         # Normal chat response
-        # ... (aapka existing code) ...
-    with st.chat_message("user"):
-        st.markdown(prompt)
-    if len(messages) == 0:
-        update_session_title(st.session_state.current_session, prompt)
-    save_message(st.session_state.current_session, "user", prompt)
+        with st.chat_message("user"):
+            st.markdown(prompt)
+        if len(messages) == 0:
+            update_session_title(st.session_state.current_session, prompt)
+        save_message(st.session_state.current_session, "user", prompt)
 
-    with st.chat_message("assistant"):
-        try:
-            if image_mode:
-                # Image generation logic yahan aayega (Pollinations)
-                pass
+        with st.chat_message("assistant"):
+            try:
+                if image_mode:
+                    pass
+                # ... (aapka baaki code)
             else:
                 client = genai.Client(api_key=API_KEY)
                 models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.8-flash"]
