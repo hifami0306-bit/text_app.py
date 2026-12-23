@@ -337,15 +337,39 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
 
     st.write("---")
 
-    st.subheader("📊 Business Data Assistant")
-    db_file = st.file_uploader("SQLite Database (.db) upload karein", type=["db", "sqlite"], key="db_uploader")
+       st.subheader("📊 Business Data Assistant")
+    
+    # Excel, CSV, ya SQLite file upload
+    uploaded_data_file = st.file_uploader(
+        "Excel (.xlsx), CSV, ya SQLite (.db) file upload karein",
+        type=["db", "sqlite", "csv", "xlsx"],
+        key="data_uploader"
+    )
+    
     schema_text = ""
     db_path = None
-    if db_file is not None:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".db") as tmp_db:
-            tmp_db.write(db_file.getvalue())
-            db_path = tmp_db.name
+    
+    if uploaded_data_file is not None:
+        file_ext = os.path.splitext(uploaded_data_file.name)[1].lower()
+        with tempfile.NamedTemporaryFile(delete=False, suffix=file_ext) as tmp_data:
+            tmp_data.write(uploaded_data_file.getvalue())
+            tmp_data_path = tmp_data.name
+        
         try:
+            # Agar CSV ya Excel hai to SQLite mein badlein
+            if file_ext in [".csv", ".xlsx"]:
+                db_path = tempfile.NamedTemporaryFile(delete=False, suffix=".db").name
+                conn = sqlite3.connect(db_path)
+                if file_ext == ".csv":
+                    df_uploaded = pd.read_csv(tmp_data_path)
+                else:
+                    df_uploaded = pd.read_excel(tmp_data_path)
+                df_uploaded.to_sql("business_data", conn, if_exists="replace", index=False)
+                conn.close()
+            else:
+                db_path = tmp_data_path
+            
+            # Schema nikalein
             conn = sqlite3.connect(db_path)
             c = conn.cursor()
             c.execute("SELECT name FROM sqlite_master WHERE type='table';")
@@ -355,9 +379,9 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
                 cols = c.fetchall()
                 schema_text += f"Table {table[0]}: {[col[1] for col in cols]}\n"
             conn.close()
-            st.success("Database schema ready!")
+            st.success("Data ready! Ab sawal poochein.")
         except Exception as e:
-            st.error(f"Database error: {e}")
+            st.error(f"File process error: {e}")
 
     db_model = st.radio("AI Model Select Karein", ["Gemini", "OpenAI", "DeepSeek", "Grok", "Anthropic"], key="db_model", horizontal=True)
     db_chart = st.radio("Chart Type", ["Bar Chart", "Line Chart", "Pie Chart"], key="db_chart", horizontal=True)
