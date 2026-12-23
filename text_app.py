@@ -337,7 +337,7 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
 
     st.write("---")
 
-       st.subheader("📊 Business Data Assistant")
+    st.subheader("📊 Business Data Assistant")
     
     # Excel, CSV, ya SQLite file upload
     uploaded_data_file = st.file_uploader(
