@@ -286,6 +286,46 @@ def delete_session(session_id):
     conn.close()
 
 init_db()
+def save_data_from_chat(user_message, client_id="default"):
+    """User ke message se data nikaal kar database mein save karta hai"""
+    conn = sqlite3.connect('business_data.db')
+    c = conn.cursor()
+    
+    # Table banayein agar nahi hai
+    c.execute('''CREATE TABLE IF NOT EXISTS sales (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        client_id TEXT,
+        product TEXT,
+        quantity INTEGER,
+        price INTEGER,
+        total INTEGER,
+        date TEXT
+    )''')
+    
+    # AI se SQL query banwayein
+    prompt = f"""You are a SQL expert. Extract sales data from this message and create an INSERT query.
+Message: "{user_message}"
+Table: sales (client_id, product, quantity, price, total, date)
+Return ONLY the SQL query. If no data found, return "NONE".
+"""
+    client = genai.Client(api_key=API_KEY)
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite", contents=prompt
+    )
+    sql = response.text.strip().replace("```sql", "").replace("```", "").strip()
+    
+    if sql and sql != "NONE":
+        try:
+            c.execute(sql)
+            conn.commit()
+            conn.close()
+            return f"✅ Data save ho gaya! Query: {sql}"
+        except Exception as e:
+            conn.close()
+            return f"❌ Error: {e}"
+    else:
+        conn.close()
+        return "❌ Koi data nahi mila."
 st.set_page_config(page_title="Talha AI", page_icon="🤖", layout="centered")
 
 # Session State
@@ -529,6 +569,14 @@ if text_prompt:
     prompt = text_prompt
 
 if prompt:
+    # Agar user data save karna chahta hai
+    if any(word in prompt.lower() for word in ["sale", "biki", "bika", "save karo", "add karo"]):
+        result = save_data_from_chat(prompt, client_id="client_1")
+        with st.chat_message("assistant"):
+            st.markdown(result)
+    else:
+        # Normal chat response
+        # ... (aapka existing code) ...
     with st.chat_message("user"):
         st.markdown(prompt)
     if len(messages) == 0:
