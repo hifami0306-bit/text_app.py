@@ -272,7 +272,7 @@ with st.expander("➕ Options (Admin, Business Data, Image, Voice, History)", ex
 
     uploaded_files = None
     if is_admin:
-        st.success("Admin Mode ON 🟢")
+        st.markdown('<div style="background-color:#1e293b; padding:12px; border-radius:8px; border:1px solid #22c55e; color:#ffffff; font-weight:bold;">🟢 Admin Mode ON</div>', unsafe_allow_html=True)
         uploaded_files = st.file_uploader(
             "PDF ya Photos (10-15) Upload Karein",
             type=["pdf", "jpg", "jpeg", "png"],
