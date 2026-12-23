@@ -24,6 +24,45 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Expander (Options) header dark */
+[data-testid="stExpander"] summary,
+.streamlit-expanderHeader,
+details summary {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border: 1px solid #8e44ad !important;
+}
+[data-testid="stExpander"] summary *,
+.streamlit-expanderHeader *,
+details summary * {
+    color: #ffffff !important;
+}
+/* Expander ke andar ka content bhi dark */
+[data-testid="stExpander"] > div {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+/* Alert box (Admin Mode ON) dark background + white text */
+[data-testid="stAlert"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stAlert"] * {
+    color: #ffffff !important;
+}
+/* Voice Input box dark */
+[data-testid="stAudioInput"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stAudioInput"] * {
+    color: #ffffff !important;
+}
+/* Text Input (Admin Password) dark */
+.stTextInput input {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
 /* Chat Input Box - dark background, white text */
 .stChatInput, .stChatInput > div, .stChatInput textarea, .stChatInput input {
     background-color: #1e293b !important;
