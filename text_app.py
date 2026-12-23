@@ -24,6 +24,23 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* SQL Code block dark */
+.stCodeBlock, [data-testid="stCodeBlock"], pre, code {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+.stCodeBlock *, pre *, code * {
+    color: #ffffff !important;
+}
+/* Dataframe (table) dark */
+[data-testid="stDataFrame"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+/* Audio input box dark */
+[data-testid="stAudioInput"] {
+    background-color: #1e293b !important;
+}
 /* Expander (Options) header dark */
 [data-testid="stExpander"] summary,
 .streamlit-expanderHeader,
