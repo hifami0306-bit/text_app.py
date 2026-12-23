@@ -84,6 +84,29 @@ st.markdown("""
     background-color: #1e293b !important;
     color: #ffffff !important;
 }
+/* st.info / st.success / st.warning - dark box + white text */
+[data-testid="stAlert"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border: 1px solid #8e44ad !important;
+}
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] div,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] * {
+    color: #ffffff !important;
+}
+
+/* File uploader ka andar ka white area dark */
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploader"] div {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] span {
+    color: #ffffff !important;
+}
 .stChatInput textarea::placeholder {
     color: #94a3b8 !important;
 }
