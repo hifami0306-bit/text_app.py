@@ -31,6 +31,62 @@ st.markdown("""
     p, span, div, h1, h2, h3, h4, h5, h6, label, .stMarkdown, .stChatMessage {
         color: #ffffff !important;
     }
+    /* ===== FORCE DARK FOR ALL WIDGETS ===== */
+
+/* Expander box (Options) */
+[data-testid="stExpander"] {
+    background-color: #1e293b !important;
+    border: 1px solid #8e44ad !important;
+    border-radius: 10px !important;
+}
+[data-testid="stExpander"] summary {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stExpander"] summary * {
+    color: #ffffff !important;
+}
+
+/* Text Input (Admin Password, DB sawal) */
+.stTextInput input {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    border: 1px solid #8e44ad !important;
+}
+.stTextInput label {
+    color: #ffffff !important;
+}
+
+/* Alert (Admin Mode ON) */
+[data-testid="stAlert"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stAlert"] * {
+    color: #ffffff !important;
+}
+
+/* File Uploader */
+[data-testid="stFileUploader"] {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+[data-testid="stFileUploader"] * {
+    color: #ffffff !important;
+}
+[data-testid="stFileUploader"] button {
+    background-color: #8e44ad !important;
+    color: #ffffff !important;
+}
+
+/* Chat Input */
+.stChatInput textarea, .stChatInput input {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+.stChatInput textarea::placeholder {
+    color: #94a3b8 !important;
+}
     .header-container {
         display: flex;
         align-items: center;
