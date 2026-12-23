@@ -87,6 +87,26 @@ st.markdown("""
 .stChatInput textarea::placeholder {
     color: #94a3b8 !important;
 }
+/* File Uploader - dark box + white text */
+[data-testid="stFileUploader"] {
+    background-color: #1e293b !important;
+    border: 1px solid #8e44ad !important;
+    border-radius: 10px !important;
+    padding: 10px !important;
+}
+[data-testid="stFileUploader"] * {
+    color: #ffffff !important;
+}
+[data-testid="stFileUploader"] button {
+    background-color: #8e44ad !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+/* Radio options - dark text */
+.stRadio label, .stRadio div[role="radiogroup"] label p {
+    color: #ffffff !important;
+}
     .header-container {
         display: flex;
         align-items: center;
