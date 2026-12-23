@@ -24,6 +24,14 @@ import base64
 # ==========================================
 st.markdown("""
 <style>
+/* Error/Traceback box dark */
+.stException, [data-testid="stException"], pre, code {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+}
+.stException *, pre *, code * {
+    color: #ffffff !important;
+}
 /* SQL Code block dark */
 .stCodeBlock, [data-testid="stCodeBlock"], pre, code {
     background-color: #1e293b !important;
