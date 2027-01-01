@@ -4,7 +4,6 @@ st.set_page_config(
     page_icon="🚀",
     layout="wide"
 )
-import my_keys # type: ignore
 import os
 import requests
 import pandas as pd # type: ignore
@@ -66,8 +65,12 @@ st.markdown("""
 # ==========================================
 # INITIALIZE GEMINI & SUPABASE
 # ==========================================
-client = genai.Client(api_key=my_keys.API_KEY)
-supabase: Client = create_client(my_keys.SUPABASE_URL, my_keys.SUPABASE_KEY)
+API_KEY = "Aapki_Gemini_API_Key"
+SUPABASE_URL = "Aapka_Supabase_Project_URL"
+SUPABASE_KEY = "Aapki_Supabase_Anon_Key"
+
+client = genai.Client(api_key=API_KEY)
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 if "is_pro" not in st.session_state:
     st.session_state.is_pro = False
