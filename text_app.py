@@ -4,6 +4,7 @@ st.set_page_config(
     page_icon="🚀",
     layout="wide"
 )
+import my_keys # type: ignore
 import os
 import requests
 import pandas as pd # type: ignore
@@ -65,12 +66,8 @@ st.markdown("""
 # ==========================================
 # INITIALIZE GEMINI & SUPABASE
 # ==========================================
-if "API_KEY" not in st.secrets or "SUPABASE_URL" not in st.secrets or "SUPABASE_KEY" not in st.secrets:
-    st.error("Missing API_KEY, SUPABASE_URL, or SUPABASE_KEY in Streamlit Secrets.")
-    st.stop()
-
-client = genai.Client(api_key=st.secrets["API_KEY"])
-supabase: Client = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
+client = genai.Client(api_key=my_keys.API_KEY)
+supabase: Client = create_client(my_keys.SUPABASE_URL, my_keys.SUPABASE_KEY)
 
 if "is_pro" not in st.session_state:
     st.session_state.is_pro = False
