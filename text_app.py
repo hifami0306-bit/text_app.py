@@ -68,11 +68,11 @@ st.markdown("""
 # INITIALIZE GEMINI & SUPABASE
 # ==========================================
 
-load_dotenv()
+load_dotenv("G:\\.env")
 
-API_KEY = os.getenv("API_KEY") or st.secrets["API_KEY"]
-SUPABASE_URL = os.getenv("SUPABASE_URL") or st.secrets["SUPABASE_URL"]
-SUPABASE_KEY = os.getenv("SUPABASE_KEY") or st.secrets["SUPABASE_KEY"]
+API_KEY = os.getenv("API_KEY") or (st.secrets["API_KEY"] if "API_KEY" in st.secrets else None)
+SUPABASE_URL = os.getenv("SUPABASE_URL") or (st.secrets["SUPABASE_URL"] if "SUPABASE_URL" in st.secrets else None)
+SUPABASE_KEY = os.getenv("SUPABASE_KEY") or (st.secrets["SUPABASE_KEY"] if "SUPABASE_KEY" in st.secrets else None)
 
 client = genai.Client(api_key=API_KEY)
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
