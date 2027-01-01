@@ -5,6 +5,8 @@ st.set_page_config(
     layout="wide"
 )
 import os
+from dotenv import load_dotenv # type: ignore
+import os
 import requests
 import pandas as pd # type: ignore
 from bs4 import BeautifulSoup # type: ignore
@@ -65,9 +67,12 @@ st.markdown("""
 # ==========================================
 # INITIALIZE GEMINI & SUPABASE
 # ==========================================
-API_KEY = "Aapki_Gemini_API_Key"
-SUPABASE_URL = "Aapka_Supabase_Project_URL"
-SUPABASE_KEY = "Aapki_Supabase_Anon_Key"
+
+load_dotenv()
+
+API_KEY = os.getenv("API_KEY") or st.secrets["API_KEY"]
+SUPABASE_URL = os.getenv("SUPABASE_URL") or st.secrets["SUPABASE_URL"]
+SUPABASE_KEY = os.getenv("SUPABASE_KEY") or st.secrets["SUPABASE_KEY"]
 
 client = genai.Client(api_key=API_KEY)
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
