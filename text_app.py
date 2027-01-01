@@ -1,18 +1,16 @@
-import streamlit as st
-
+import streamlit as st # type: ignore
 st.set_page_config(
     page_title="GrowthDoctor AI | Universal Business & Sales Audit Bot",
     page_icon="🚀",
     layout="wide"
 )
-
 import os
 import requests
-import pandas as pd
-from bs4 import BeautifulSoup
-from supabase import create_client, Client
+import pandas as pd # type: ignore
+from bs4 import BeautifulSoup # type: ignore
+from supabase import create_client, Client # type: ignore
 from google import genai
-from google.genai import types
+from google.genai import types # type: ignore
 
 # ==========================================
 # MODERN DARK SAAS UI
@@ -241,3 +239,82 @@ with tab1:
                 try:
                     resp = client.models.generate_content(
                         model="gemini-2.5-flash",
+                        contents=prompt,
+                        config=types.GenerateContentConfig(temperature=0.35)
+                    )
+                    report = resp.text
+                    st.markdown("## 📋 Custom Executive Growth Blueprint")
+                    st.markdown(report)
+
+                    # Save permanently to Supabase
+                    if st.session_state.user_email:
+                        save_audit_to_cloud(st.session_state.user_email, industry, target_url, report)
+                        st.success("✅ Report permanently saved to your Cloud Workspace!")
+
+                    if st.session_state.is_pro:
+                        st.download_button(
+                            "📥 Download Client Report (.txt)",
+                            data=report,
+                            file_name="GrowthDoctor_Blueprint.txt",
+                            mime="text/plain"
+                        )
+                    else:
+                        st.info("💡 Enter Demo License Key `PRO2026` in the sidebar to download reports.")
+                except Exception as e:
+                    st.error(f"Analysis error: {e}")
+
+# ------------------------------------------
+# TAB 2: CSV / EXCEL FINANCIAL & SALES ANALYZER
+# ------------------------------------------
+with tab2:
+    st.subheader("📊 Instant Profit, Expense & Sales Data Diagnostic")
+    st.caption("Upload any business CSV or Excel sheet to uncover profit leaks, top-performing products, and trends.")
+
+    uploaded_file = st.file_uploader("Upload Sales or Expense File (.csv, .xlsx)", type=["csv", "xlsx"])
+    data_question = st.text_input("What do you want to find out?", placeholder="e.g., Which product/service has the highest profit margin and where are we losing money?")
+
+    if uploaded_file and st.button("Analyze Business Numbers 📈"):
+        with st.spinner("Crunching numbers and generating executive insights..."):
+            try:
+                df = pd.read_csv(uploaded_file) if uploaded_file.name.endswith(".csv") else pd.read_excel(uploaded_file)
+                df = df.loc[:, ~df.columns.str.contains("^Unnamed")]
+                st.dataframe(df.head(15), use_container_width=True)
+
+                numeric_cols = df.select_dtypes(include=["number"]).columns
+                if len(numeric_cols) >= 1 and len(df.columns) >= 2:
+                    st.bar_chart(df.set_index(df.columns[0])[numeric_cols[0]].head(20))
+
+                summary_stats = df.describe(include="all").to_string()
+                sample_rows = df.head(30).to_string()
+
+                finance_prompt = f"""
+                You are a CFO and Senior Business Data Analyst.
+                Analyze this business spreadsheet data:
+                Columns: {list(df.columns)}
+                Summary Stats:
+                {summary_stats}
+                Sample Data:
+                {sample_rows}
+
+                User Question: {data_question or "Provide a full financial & sales health check."}
+
+                Provide:
+                1. **Key Financial & Sales Findings** (exact numbers).
+                2. **Hidden Profit Leaks or Cost Issues**.
+                3. **3 Concrete Actions to Increase Net Profit**.
+                """
+
+                fin_resp = client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=finance_prompt
+                )
+                fin_report = fin_resp.text
+                st.markdown("### 💡 CFO Diagnostic Summary")
+                st.markdown(fin_report)
+
+                if st.session_state.user_email:
+                    save_audit_to_cloud(st.session_state.user_email, "Financial Data Audit", uploaded_file.name, fin_report)
+                    st.success("✅ Financial report saved to your Cloud Workspace!")
+
+            except Exception as e:
+                st.error(f"Error reading file: {e}")
