@@ -5,6 +5,10 @@ st.set_page_config(
     layout="wide"
 )
 import os
+import os
+import glob
+import os
+import glob
 from dotenv import load_dotenv # type: ignore
 import os
 import requests
@@ -68,10 +72,19 @@ st.markdown("""
 # INITIALIZE GEMINI & SUPABASE
 # ==========================================
 
-load_dotenv("G:\\.env")
+
+# Automatically find .env file in G:\ drive even if named .env.txt
+env_files = glob.glob("G:\\*.env*") + glob.glob(".env*")
+for env_path in env_files:
+    if os.path.isfile(env_path):
+        with open(env_path, "r", encoding="utf-8", errors="ignore") as f:
+            for line in f:
+                if "=" in line and not line.strip().startswith("#"):
+                    k, v = line.strip().split("=", 1)
+                    os.environ[k.strip()] = v.strip().strip('"').strip("'")
 
 def get_secret(key_name):
-    val = os.getenv(key_name)
+    val = os.environ.get(key_name)
     if val:
         return val
     try:
@@ -83,8 +96,6 @@ API_KEY = get_secret("API_KEY")
 SUPABASE_URL = get_secret("SUPABASE_URL")
 SUPABASE_KEY = get_secret("SUPABASE_KEY")
 
-client = genai.Client(api_key=API_KEY)
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 if "is_pro" not in st.session_state:
     st.session_state.is_pro = False
@@ -98,7 +109,7 @@ def save_audit_to_cloud(email, industry, url, report):
     if not email:
         return
     try:
-        supabase.table("audits").insert({
+        supabase.table("audits").insert({ # type: ignore
             "user_email": email.strip().lower(),
             "industry": industry,
             "target_url": url or "Manual / Data Audit",
@@ -111,7 +122,7 @@ def get_user_audits(email):
     if not email:
         return []
     try:
-        res = supabase.table("audits").select("*").eq("user_email", email.strip().lower()).order("created_at", desc=True).execute()
+        res = supabase.table("audits").select("*").eq("user_email", email.strip().lower()).order("created_at", desc=True).execute() # type: ignore
         return res.data
     except Exception:
         return []
@@ -251,7 +262,7 @@ with tab1:
                 """
 
                 try:
-                    resp = client.models.generate_content(
+                    resp = client.models.generate_content( # type: ignore
                         model="gemini-2.5-flash",
                         contents=prompt,
                         config=types.GenerateContentConfig(temperature=0.35)
@@ -318,7 +329,7 @@ with tab2:
                 3. **3 Concrete Actions to Increase Net Profit**.
                 """
 
-                fin_resp = client.models.generate_content(
+                fin_resp = client.models.generate_content( # type: ignore
                     model="gemini-2.5-flash",
                     contents=finance_prompt
                 )
