@@ -70,9 +70,18 @@ st.markdown("""
 
 load_dotenv("G:\\.env")
 
-API_KEY = os.getenv("API_KEY") or (st.secrets["API_KEY"] if "API_KEY" in st.secrets else None)
-SUPABASE_URL = os.getenv("SUPABASE_URL") or (st.secrets["SUPABASE_URL"] if "SUPABASE_URL" in st.secrets else None)
-SUPABASE_KEY = os.getenv("SUPABASE_KEY") or (st.secrets["SUPABASE_KEY"] if "SUPABASE_KEY" in st.secrets else None)
+def get_secret(key_name):
+    val = os.getenv(key_name)
+    if val:
+        return val
+    try:
+        return st.secrets[key_name]
+    except Exception:
+        return None
+
+API_KEY = get_secret("API_KEY")
+SUPABASE_URL = get_secret("SUPABASE_URL")
+SUPABASE_KEY = get_secret("SUPABASE_KEY")
 
 client = genai.Client(api_key=API_KEY)
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
